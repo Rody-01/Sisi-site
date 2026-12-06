@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم الأدمن</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #240509 0%, #09090b 65%, #040405 100%);
+      color: #f4f4f5;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: linear-gradient(180deg, #131012 0%, #0b090a 100%);
+      border: 1px solid #5c1115;
+      box-shadow: 0 0 45px rgba(185, 28, 28, 0.25);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: #ef4444;
+      text-align: center;
+      text-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #a1a1aa;
+      margin-bottom: 20px;
+    }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #991b1b, transparent);
+      margin: 16px 0;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #450a0a;
+      background: #080708;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    input:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+    button {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #dc2626;
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+      color: #fff;
+      transition: 0.2s;
+    }
+    button:hover:not(:disabled) {
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-full { width: 100%; font-size: 16px; padding: 14px; }
+    .btn-dark {
+      background: #18181b;
+      border-color: #3f3f46;
+      color: #e4e4e7;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
+      border-color: #f87171;
+    }
+    .grid-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 480px) {
+      .grid-actions { grid-template-columns: 1fr; }
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090809;
+      border: 1px solid #27272a;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-open { background: rgba(22, 101, 52, 0.35); color: #86efac; border: 1px solid #22c55e; }
+    .badge-closed { background: rgba(153, 27, 27, 0.4); color: #fca5a5; border: 1px solid #ef4444; }
+    .alert {
+      padding: 11px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      background: rgba(127, 29, 29, 0.3);
+      border: 1px solid #dc2626;
+      color: #fecaca;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      background: #080708;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: right;
+    }
+    th {
+      background: #18090b;
+      color: #f87171;
+      padding: 12px 10px;
+      border-bottom: 1px solid #450a0a;
+      font-weight: 700;
+    }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #18181b;
+      color: #e4e4e7;
+    }
+    tr:last-child td { border-bottom: none; }
+    .empty-row { text-align: center; color: #71717a; padding: 24px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>غرفة تحكم الحضور</h1>
+  <div class="subtitle">ADMIN SECURITY CONSOLE</div>
+  <div class="divider"></div>
+
+  <div id="alertBox" class="alert"></div>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView">
+    <input type="password" id="adminKeyInput" placeholder="أدخل رمز الأدمن السري">
+    <button class="btn-full" id="loginBtn" onclick="loginAdmin()">دخول للنظام</button>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="dashboardView" style="display:none;">
+    <div class="status-bar">
+      <div>عدد الحاضرين: <strong id="countVal" style="color:#ef4444; font-size:17px;">0</strong></div>
+      <div>حالة التسجيل: <span id="statusBadge" class="badge badge-open">مفتوح</span></div>
+    </div>
+
+    <div class="grid-actions">
+      <button class="btn-dark" onclick="loadDashboard()">↻ تحديث القائمة</button>
+      <button id="toggleBtn" onclick="runAdminAction('toggle_status')">إيقاف / تشغيل الحضور</button>
+      <button class="btn-dark" onclick="confirmAction('reset_locks', 'تصفير قفل الـ 24 ساعة لجميع الأجهزة؟')">⏱ تصفير قفل الـ 24 ساعة</button>
+      <button class="btn-danger" onclick="confirmAction('clear_sheet', 'هل أنت متأكد من مسح جميع الأسماء من السجل؟')">🗑 مسح قائمة الأسماء</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px;">#</th>
+            <th>اسم الطالب</th>
+            <th>الوقت</th>
+            <th>المسافة</th>
+          </tr>
+        </thead>
+        <tbody id="studentsBody">
+          <tr><td colspan="4" class="empty-row">جاري تحميل البيانات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxY-BRCc8jfCssG5omz6okXXQSAm64rlq3Qwk71bTHh_p4HeUB_v1Khyzn-BTv22a51/exec";
+  let savedAdminKey = "";
+
+  function showAlert(msg) {
+    const box = document.getElementById("alertBox");
+    box.textContent = msg;
+    box.style.display = "block";
+    setTimeout(() => { box.style.display = "none"; }, 4000);
+  }
+
+  async function apiCall(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  async function loginAdmin() {
+    const key = document.getElementById("adminKeyInput").value.trim();
+    if (!key) return showAlert("يرجى إدخال رمز الأدمن.");
+
+    const btn = document.getElementById("loginBtn");
+    btn.disabled = true;
+    btn.textContent = "جاري التحقق...";
+
+    try {
+      const data = await apiCall({ action: "get_dashboard", adminKey: key });
+      if (data.status === "success") {
+        savedAdminKey = key;
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        renderDashboard(data);
+      } else {
+        showAlert(data.message || "رمز الدخول غير صحيح.");
+      }
+    } catch (e) {
+      showAlert("خطأ في الاتصال بالسيرفر.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "دخول للنظام";
+    }
+  }
+
+  async function loadDashboard() {
+    try {
+      const data = await apiCall({ action: "get_dashboard", adminKey: savedAdminKey });
+      if (data.status === "success") renderDashboard(data);
+    } catch (e) {
+      showAlert("تعذر تحديث القائمة.");
+    }
+  }
+
+  function renderDashboard(data) {
+    const students = data.students || [];
+    document.getElementById("countVal").textContent = students.length;
+
+    const badge = document.getElementById("statusBadge");
+    const toggleBtn = document.getElementById("toggleBtn");
+    if (data.isClosed) {
+      badge.textContent = "مغلق";
+      badge.className = "badge badge-closed";
+      toggleBtn.textContent = "▶ فتح تسجيل الحضور";
+    } else {
+      badge.textContent = "مفتوح";
+      badge.className = "badge badge-open";
+      toggleBtn.textContent = "⏸ إيقاف تسجيل الحضور";
+    }
+
+    const tbody = document.getElementById("studentsBody");
+    if (students.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-row">لا يوجد طلاب مسجلون حالياً</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = students.map(s => `
+      <tr>
+        <td style="color:#ef4444; font-weight:bold;">${s.index}</td>
+        <td>${s.name}</td>
+        <td style="color:#a1a1aa; font-size:13px;">${s.time}</td>
+        <td style="color:#fca5a5;">${s.distance} م</td>
+      </tr>
+    `).join("");
+  }
+
+  async function runAdminAction(actionName) {
+    try {
+      const res = await apiCall({ action: actionName, adminKey: savedAdminKey });
+      showAlert(res.message);
+      await loadDashboard();
+    } catch (e) {
+      showAlert("حدث خطأ أثناء تنفيذ الأمر.");
+    }
+  }
+
+  function confirmAction(actionName, question) {
+    if (confirm(question)) {
+      runAdminAction(actionName);
+    }
+  }
+</script>
+</body>
+</html>
