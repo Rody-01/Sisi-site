@@ -191,6 +191,7 @@
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           fullName: nameVal,
           distance: window.currentDistance,
@@ -201,7 +202,7 @@
       attForm.style.display = "none";
       showMsg(result.message, result.status === "error");
     } catch (err) {
-      showMsg("خطأ في الإرسال إلى قاعدة البيانات.", true);
+      showMsg("تعذر الوصول للسكربت: تأكد من رابط Apps Script وصلاحية Anyone.", true);
       btn.disabled = false;
       btn.textContent = "تسجيل";
     }
