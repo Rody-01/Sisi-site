@@ -31,7 +31,6 @@
       color: #ef4444;
       margin: 0 0 18px 0;
       font-weight: 800;
-      letter-spacing: 0.5px;
       text-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
     }
     .divider {
@@ -49,9 +48,7 @@
       color: #fafafa;
       font-size: 16px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input::placeholder { color: #71717a; }
     input:focus {
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
@@ -66,19 +63,11 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
     }
-    button:hover:not(:disabled) {
-      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.45);
-    }
-    button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled {
       background: #27272a;
       border-color: #3f3f46;
       color: #a1a1aa;
-      box-shadow: none;
-      cursor: not-allowed;
     }
     .msg {
       margin-top: 14px;
@@ -87,19 +76,17 @@
       text-align: center;
       font-size: 14px;
       line-height: 1.6;
-      display: none;
+      display: block;
     }
     .error {
       background: rgba(127, 29, 29, 0.35);
       border: 1px solid #dc2626;
       color: #fca5a5;
-      display: block;
     }
     .success {
       background: rgba(24, 24, 27, 0.9);
       border: 1px solid #991b1b;
       color: #f4f4f5;
-      display: block;
     }
   </style>
 </head>
@@ -107,7 +94,7 @@
 <div class="card">
   <h2>تسجيل الحضور</h2>
   <div class="divider"></div>
-  <div id="statusBox" class="msg"></div>
+  <div id="statusBox" class="msg success">جاري التحميل...</div>
   <form id="attForm" style="display:none;">
     <input type="text" id="fullName" placeholder="الاسم الثلاثي" required>
     <button type="submit" id="submitBtn">تسجيل</button>
@@ -115,16 +102,19 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9Tq3sfNuaMl5yaS_JfmecGMu5zv6umnIEAlGaDseZEvsZTH6x2GLVCtv2GpmhxGZR/exec";
-  const CLASS_LAT = 32.476479;
-  const CLASS_LON = 44.291384;
+  // ================= عدّل هنا فقط =================
+  const SCRIPT_URL = "ضع_رابط_GOOGLE_APPS_SCRIPT_هنا";
+  const CLASS_LAT = 32.5363;
+  const CLASS_LON = 35.8551;
   const MAX_DISTANCE_METERS = 50;
-  const QR_VALID_SECONDS = 25;
+  const WINDOW_SECONDS = 15;
+  // ===============================================
 
   const statusBox = document.getElementById("statusBox");
   const attForm = document.getElementById("attForm");
 
   function showMsg(text, isError) {
+    statusBox.style.display = "block";
     statusBox.textContent = text;
     statusBox.className = "msg " + (isError ? "error" : "success");
   }
@@ -141,37 +131,51 @@
 
   function getDistance(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
-    const φ1 = lat1 * Math.PI/180, φ2 = lat2 * Math.PI/180;
-    const Δφ = (lat2-lat1) * Math.PI/180, Δλ = (lon2-lon1) * Math.PI/180;
-    const a = Math.sin(Δφ/2)*Math.sin(Δφ/2) + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)*Math.sin(Δλ/2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const φ1 = lat1 * Math.PI / 180, φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180, Δλ = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // التحقق من النافذة الزمنية الموحدة (يقبل الحالية أو السابقة مباشرة كسماح 15 ثانية إضافية لسرعة المسح)
-  const urlParams = new URLSearchParams(window.location.search);
-  const qrSlot = parseInt(urlParams.get("slot"));
-  const currentSlot = Math.floor(Math.floor(Date.now() / 1000) / WINDOW_SECONDS);
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrSlot = parseInt(urlParams.get("slot"), 10);
+    const currentSlot = Math.floor(Math.floor(Date.now() / 1000) / WINDOW_SECONDS);
 
-  if (!qrSlot || (currentSlot - qrSlot) > 1 || (currentSlot - qrSlot) < 0) {
-    showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
-  } else if ("geolocation" in navigator) {
-    showMsg("جاري التحقق من الموقع...", false);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const dist = Math.round(getDistance(pos.coords.latitude, pos.coords.longitude, CLASS_LAT, CLASS_LON));
-        if (dist <= MAX_DISTANCE_METERS) {
-          statusBox.style.display = "none";
-          attForm.style.display = "block";
-          window.currentDistance = dist;
-        } else {
-          showMsg(`أنت خارج نطاق القاعة (${dist} متر).`, true);
-        }
-      },
-      () => showMsg("يرجى السماح بالوصول إلى الموقع (GPS).", true),
-      { enableHighAccuracy: true }
-    );
-  } else {
-    showMsg("المتصفح لا يدعم تحديد الموقع.", true);
+    if (!qrSlot) {
+      showMsg("يرجى مسح رمز الباركود من شاشة الدكتور أولاً.", true);
+    } else if ((currentSlot - qrSlot) > 1 || (currentSlot - qrSlot) < 0) {
+      showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
+    } else if (!("geolocation" in navigator)) {
+      showMsg("المتصفح لا يدعم تحديد الموقع (GPS).", true);
+    } else {
+      showMsg("جاري التحقق من موقعك الجغرافي (GPS)...", false);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const dist = Math.round(
+            getDistance(pos.coords.latitude, pos.coords.longitude, CLASS_LAT, CLASS_LON)
+          );
+          if (dist <= MAX_DISTANCE_METERS) {
+            statusBox.style.display = "none";
+            attForm.style.display = "block";
+            window.currentDistance = dist;
+          } else {
+            showMsg(`أنت خارج نطاق القاعة (${dist} متر).`, true);
+          }
+        },
+        (err) => {
+          if (err.code === 1) {
+            showMsg("تم رفض صلاحية الموقع (GPS). فعّلها من إعدادات المتصفح.", true);
+          } else {
+            showMsg("تعذر تحديد موقعك حالياً. تأكد من تفعيل الـ GPS.", true);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+  } catch (e) {
+    showMsg("حدث خطأ في تشغيل السكربت: " + e.message, true);
   }
 
   attForm.addEventListener("submit", async (e) => {
@@ -199,7 +203,7 @@
       attForm.style.display = "none";
       showMsg(result.message, result.status === "error");
     } catch (err) {
-      showMsg("خطأ في الإرسال.", true);
+      showMsg("خطأ في الإرسال إلى قاعدة البيانات.", true);
       btn.disabled = false;
       btn.textContent = "تسجيل";
     }
