@@ -102,7 +102,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxY-BRCc8jfCssG5omz6okXXQSAm64rlq3Qwk71bTHh_p4HeUB_v1Khyzn-BTv22a51/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9Tq3sfNuaMl5yaS_JfmecGMu5zv6umnIEAlGaDseZEvsZTH6x2GLVCtv2GpmhxGZR/exec";
   const CLASS_LAT = 32.5436743;
   const CLASS_LON = 35.8542758;
   const MAX_DISTANCE_METERS = 100;
@@ -176,7 +176,7 @@
     showMsg("حدث خطأ في تشغيل السكربت: " + e.message, true);
   }
 
-    attForm.addEventListener("submit", async (e) => {
+  attForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nameVal = document.getElementById("fullName").value.trim();
     if (nameVal.split(/\s+/).length < 3) {
@@ -189,13 +189,18 @@
     btn.textContent = "جاري الإرسال...";
 
     try {
-      const url = `${SCRIPT_URL}?fullName=${encodeURIComponent(nameVal)}&distance=${encodeURIComponent(window.currentDistance)}&deviceId=${encodeURIComponent(getDeviceFingerprint())}`;
-      const res = await fetch(url);
+      const params = new URLSearchParams({
+        action: "register",
+        fullName: nameVal,
+        distance: window.currentDistance,
+        deviceId: getDeviceFingerprint()
+      });
+      const res = await fetch(`${SCRIPT_URL}?${params.toString()}`);
       const result = await res.json();
       attForm.style.display = "none";
       showMsg(result.message, result.status === "error");
     } catch (err) {
-      showMsg("الحساب يطلب تسجيل دخول Google أو الصلاحية مقيدة من الحساب.", true);
+      showMsg("خطأ في الإرسال إلى قاعدة البيانات.", true);
       btn.disabled = false;
       btn.textContent = "تسجيل";
     }
