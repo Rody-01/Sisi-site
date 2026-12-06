@@ -176,7 +176,7 @@
     showMsg("حدث خطأ في تشغيل السكربت: " + e.message, true);
   }
 
-  attForm.addEventListener("submit", async (e) => {
+    attForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nameVal = document.getElementById("fullName").value.trim();
     if (nameVal.split(/\s+/).length < 3) {
@@ -189,20 +189,13 @@
     btn.textContent = "جاري الإرسال...";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          fullName: nameVal,
-          distance: window.currentDistance,
-          deviceId: getDeviceFingerprint()
-        })
-      });
+      const url = `${SCRIPT_URL}?fullName=${encodeURIComponent(nameVal)}&distance=${encodeURIComponent(window.currentDistance)}&deviceId=${encodeURIComponent(getDeviceFingerprint())}`;
+      const res = await fetch(url);
       const result = await res.json();
       attForm.style.display = "none";
       showMsg(result.message, result.status === "error");
     } catch (err) {
-      showMsg("تعذر الوصول للسكربت: تأكد من رابط Apps Script وصلاحية Anyone.", true);
+      showMsg("الحساب يطلب تسجيل دخول Google أو الصلاحية مقيدة من الحساب.", true);
       btn.disabled = false;
       btn.textContent = "تسجيل";
     }
