@@ -120,7 +120,6 @@
   const CLASS_LON = 44.291384;
   const MAX_DISTANCE_METERS = 50;
   const QR_VALID_SECONDS = 25;
-  // ===============================================
 
   const statusBox = document.getElementById("statusBox");
   const attForm = document.getElementById("attForm");
@@ -148,11 +147,12 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   }
 
+  // التحقق من النافذة الزمنية الموحدة (يقبل الحالية أو السابقة مباشرة كسماح 15 ثانية إضافية لسرعة المسح)
   const urlParams = new URLSearchParams(window.location.search);
-  const qrTimestamp = parseInt(urlParams.get("t"));
-  const now = Math.floor(Date.now() / 1000);
+  const qrSlot = parseInt(urlParams.get("slot"));
+  const currentSlot = Math.floor(Math.floor(Date.now() / 1000) / WINDOW_SECONDS);
 
-  if (!qrTimestamp || (now - qrTimestamp) > QR_VALID_SECONDS) {
+  if (!qrSlot || (currentSlot - qrSlot) > 1 || (currentSlot - qrSlot) < 0) {
     showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
   } else if ("geolocation" in navigator) {
     showMsg("جاري التحقق من الموقع...", false);
