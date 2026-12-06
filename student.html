@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الحضور</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f0508 0%, #09090b 65%, #050505 100%);
+      color: #f4f4f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: linear-gradient(180deg, #141113 0%, #0d0b0c 100%);
+      border: 1px solid #450a0a;
+      box-shadow: 0 0 35px rgba(153, 27, 27, 0.25), inset 0 1px 0 rgba(248, 113, 113, 0.12);
+      padding: 28px 24px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+    }
+    h2 {
+      text-align: center;
+      color: #ef4444;
+      margin: 0 0 18px 0;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+    }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #991b1b, transparent);
+      margin-bottom: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      margin: 10px 0 14px 0;
+      border-radius: 8px;
+      border: 1px solid #3f1316;
+      background: #090809;
+      color: #fafafa;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: #71717a; }
+    input:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid #f87171;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
+    }
+    button:hover:not(:disabled) {
+      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.45);
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled {
+      background: #27272a;
+      border-color: #3f3f46;
+      color: #a1a1aa;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .msg {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+    .error {
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid #dc2626;
+      color: #fca5a5;
+      display: block;
+    }
+    .success {
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid #991b1b;
+      color: #f4f4f5;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>تسجيل الحضور</h2>
+  <div class="divider"></div>
+  <div id="statusBox" class="msg"></div>
+  <form id="attForm" style="display:none;">
+    <input type="text" id="fullName" placeholder="الاسم الثلاثي" required>
+    <button type="submit" id="submitBtn">تسجيل</button>
+  </form>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9Tq3sfNuaMl5yaS_JfmecGMu5zv6umnIEAlGaDseZEvsZTH6x2GLVCtv2GpmhxGZR/exec";
+  const CLASS_LAT = 32.476479;
+  const CLASS_LON = 44.291384;
+  const MAX_DISTANCE_METERS = 50;
+  const QR_VALID_SECONDS = 25;
+  // ===============================================
+
+  const statusBox = document.getElementById("statusBox");
+  const attForm = document.getElementById("attForm");
+
+  function showMsg(text, isError) {
+    statusBox.textContent = text;
+    statusBox.className = "msg " + (isError ? "error" : "success");
+  }
+
+  function getDeviceFingerprint() {
+    let fp = localStorage.getItem("device_fp");
+    if (!fp) {
+      const raw = navigator.userAgent + screen.width + "x" + screen.height + Math.random();
+      fp = btoa(raw).substring(0, 18);
+      localStorage.setItem("device_fp", fp);
+    }
+    return fp;
+  }
+
+  function getDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const φ1 = lat1 * Math.PI/180, φ2 = lat2 * Math.PI/180;
+    const Δφ = (lat2-lat1) * Math.PI/180, Δλ = (lon2-lon1) * Math.PI/180;
+    const a = Math.sin(Δφ/2)*Math.sin(Δφ/2) + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)*Math.sin(Δλ/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const qrTimestamp = parseInt(urlParams.get("t"));
+  const now = Math.floor(Date.now() / 1000);
+
+  if (!qrTimestamp || (now - qrTimestamp) > QR_VALID_SECONDS) {
+    showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
+  } else if ("geolocation" in navigator) {
+    showMsg("جاري التحقق من الموقع...", false);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const dist = Math.round(getDistance(pos.coords.latitude, pos.coords.longitude, CLASS_LAT, CLASS_LON));
+        if (dist <= MAX_DISTANCE_METERS) {
+          statusBox.style.display = "none";
+          attForm.style.display = "block";
+          window.currentDistance = dist;
+        } else {
+          showMsg(`أنت خارج نطاق القاعة (${dist} متر).`, true);
+        }
+      },
+      () => showMsg("يرجى السماح بالوصول إلى الموقع (GPS).", true),
+      { enableHighAccuracy: true }
+    );
+  } else {
+    showMsg("المتصفح لا يدعم تحديد الموقع.", true);
+  }
+
+  attForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameVal = document.getElementById("fullName").value.trim();
+    if (nameVal.split(/\s+/).length < 3) {
+      showMsg("اكتب الاسم الثلاثي بالكامل.", true);
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "جاري الإرسال...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          fullName: nameVal,
+          distance: window.currentDistance,
+          deviceId: getDeviceFingerprint()
+        })
+      });
+      const result = await res.json();
+      attForm.style.display = "none";
+      showMsg(result.message, result.status === "error");
+    } catch (err) {
+      showMsg("خطأ في الإرسال.", true);
+      btn.disabled = false;
+      btn.textContent = "تسجيل";
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رمز الحضور</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at center, #220407 0%, #09090b 70%, #050505 100%);
+      color: #f4f4f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .panel {
+      background: #120f11;
+      border: 1px solid #5c1115;
+      box-shadow: 0 0 45px rgba(185, 28, 28, 0.25);
+      border-radius: 18px;
+      padding: 30px 26px;
+      max-width: 380px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0 0 18px 0;
+      font-size: 24px;
+      color: #ef4444;
+      text-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+    }
+    #qrcode {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 14px;
+      border: 2px solid #dc2626;
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.3);
+      margin: 18px auto;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .timer {
+      margin-top: 12px;
+      font-size: 16px;
+      color: #fca5a5;
+    }
+    .timer span {
+      color: #ef4444;
+      font-weight: 800;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>امسح الرمز لتسجيل الحضور</h1>
+    <div id="qrcode"></div>
+    <div class="timer">يتجدد الرمز خلال: <span id="sec">15</span> ثانية</div>
+  </div>
+
+  <script>
+    const qrContainer = document.getElementById("qrcode");
+    let timeLeft = 15;
+
+    function generateDynamicQR() {
+      qrContainer.innerHTML = "";
+      const timestamp = Math.floor(Date.now() / 1000);
+      const baseUrl = window.location.href.replace("index.html", "student.html").split("?")[0];
+      const dynamicUrl = `${baseUrl}?t=${timestamp}`;
+
+      new QRCode(qrContainer, {
+        text: dynamicUrl,
+        width: 240,
+        height: 240,
+        colorDark: "#09090b",
+        colorLight: "#ffffff"
+      });
+    }
+
+    generateDynamicQR();
+    setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        timeLeft = 15;
+        generateDynamicQR();
+      }
+      document.getElementById("sec").textContent = timeLeft;
+    }, 1000);
+  </script>
+</body>
+</html>
