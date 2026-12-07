@@ -94,7 +94,7 @@
 <div class="card">
   <h2>تسجيل الحضور</h2>
   <div class="divider"></div>
-  <div id="statusBox" class="msg success">جاري التحميل...</div>
+  <div id="statusBox" class="msg success">جاري التحقق من الجلسة...</div>
   <form id="attForm" style="display:none;">
     <input type="text" id="fullName" placeholder="الاسم الثلاثي" required>
     <button type="submit" id="submitBtn">تسجيل</button>
@@ -103,9 +103,6 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxY-BRCc8jfCssG5omz6okXXQSAm64rlq3Qwk71bTHh_p4HeUB_v1Khyzn-BTv22a51/exec";
-  const CLASS_LAT = 32.5436743;
-  const CLASS_LON = 35.8542758;
-  const MAX_DISTANCE_METERS = 100;
   const WINDOW_SECONDS = 15;
 
   const statusBox = document.getElementById("statusBox");
@@ -136,30 +133,42 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  try {
+  async function initStudent() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrSlot = parseInt(urlParams.get("slot"), 10);
     const currentSlot = Math.floor(Math.floor(Date.now() / 1000) / WINDOW_SECONDS);
 
     if (!qrSlot) {
-      showMsg("يرجى مسح رمز الباركود من شاشة الدكتور أولاً.", true);
-    } else if ((currentSlot - qrSlot) > 1 || (currentSlot - qrSlot) < 0) {
-      showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
-    } else if (!("geolocation" in navigator)) {
-      showMsg("المتصفح لا يدعم تحديد الموقع (GPS).", true);
-    } else {
+      return showMsg("يرجى مسح رمز الباركود من شاشة الدكتور أولاً.", true);
+    }
+    if ((currentSlot - qrSlot) > 1 || (currentSlot - qrSlot) < 0) {
+      return showMsg("انتهت صلاحية الباركود، امسح الرمز الجديد.", true);
+    }
+
+    try {
+      const cfgRes = await fetch(`${SCRIPT_URL}?action=get_public_config`);
+      const cfg = await cfgRes.json();
+
+      if (cfg.isClosed) {
+        return showMsg("تم إغلاق تسجيل الحضور من قبل الإدارة.", true);
+      }
+
+      if (!("geolocation" in navigator)) {
+        return showMsg("المتصفح لا يدعم تحديد الموقع (GPS).", true);
+      }
+
       showMsg("جاري التحقق من موقعك الجغرافي (GPS)...", false);
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const dist = Math.round(
-            getDistance(pos.coords.latitude, pos.coords.longitude, CLASS_LAT, CLASS_LON)
+            getDistance(pos.coords.latitude, pos.coords.longitude, cfg.lat, cfg.lon)
           );
-          if (dist <= MAX_DISTANCE_METERS) {
+          if (dist <= cfg.radius) {
             statusBox.style.display = "none";
             attForm.style.display = "block";
             window.currentDistance = dist;
           } else {
-            showMsg(`أنت خارج نطاق القاعة (${dist} متر).`, true);
+            showMsg(`أنت خارج نطاق القاعة (${dist} متر / الحد المسموح ${cfg.radius} متر).`, true);
           }
         },
         (err) => {
@@ -171,10 +180,12 @@
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
+    } catch (e) {
+      showMsg("تعذر الاتصال بالخادم للتحقق من الجلسة.", true);
     }
-  } catch (e) {
-    showMsg("حدث خطأ في تشغيل السكربت: " + e.message, true);
   }
+
+  initStudent();
 
   attForm.addEventListener("submit", async (e) => {
     e.preventDefault();
