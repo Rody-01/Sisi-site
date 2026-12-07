@@ -11,7 +11,7 @@
       background: radial-gradient(circle at top, #240509 0%, #09090b 65%, #040405 100%);
       color: #f4f4f5;
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -19,16 +19,16 @@
     }
     .container {
       width: 100%;
-      max-width: 650px;
+      max-width: 780px;
       background: linear-gradient(180deg, #131012 0%, #0b090a 100%);
       border: 1px solid #5c1115;
       box-shadow: 0 0 45px rgba(185, 28, 28, 0.25);
       border-radius: 16px;
-      padding: 24px;
-      margin-top: 20px;
+      padding: 22px;
+      margin-top: 12px;
     }
     h1 {
-      margin: 0 0 6px 0;
+      margin: 0 0 4px 0;
       font-size: 22px;
       color: #ef4444;
       text-align: center;
@@ -36,87 +36,99 @@
     }
     .subtitle {
       text-align: center;
-      font-size: 13px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
       color: #a1a1aa;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .divider {
       height: 1px;
       background: linear-gradient(90deg, transparent, #991b1b, transparent);
       margin: 16px 0;
     }
-    input {
+    input, select {
       width: 100%;
-      padding: 13px;
+      padding: 11px 12px;
       border-radius: 8px;
       border: 1px solid #450a0a;
       background: #080708;
       color: #fff;
-      font-size: 16px;
-      text-align: center;
+      font-size: 14px;
       outline: none;
-      margin-bottom: 12px;
     }
-    input:focus {
+    input:focus, select:focus {
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
     }
     button {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid #dc2626;
       background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
       color: #fff;
-      transition: 0.2s;
+      transition: 0.15s;
     }
     button:hover:not(:disabled) {
-      box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
     }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-full { width: 100%; font-size: 15px; padding: 13px; margin-top: 10px; }
+    .btn-dark { background: #18181b; border-color: #3f3f46; color: #e4e4e7; }
+    .btn-danger { background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%); border-color: #f87171; }
+    .btn-mini { padding: 5px 8px; font-size: 11px; border-radius: 6px; margin: 2px; }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    .btn-full { width: 100%; font-size: 16px; padding: 14px; }
-    .btn-dark {
-      background: #18181b;
-      border-color: #3f3f46;
-      color: #e4e4e7;
+    @media (max-width: 600px) { .status-grid { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: #090809;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
     }
-    .btn-danger {
-      background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
-      border-color: #f87171;
+    .stat-label { font-size: 12px; color: #a1a1aa; margin-bottom: 4px; }
+    .stat-val { font-size: 16px; font-weight: 800; color: #f4f4f5; }
+
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-open { background: rgba(22, 101, 52, 0.35); color: #86efac; border: 1px solid #22c55e; }
+    .badge-closed { background: rgba(153, 27, 27, 0.4); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-warn { background: rgba(161, 98, 7, 0.35); color: #fde047; border: 1px solid #eab308; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+
+    .section-box {
+      background: #0c0a0b;
+      border: 1px solid #291215;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f87171;
+      margin-bottom: 10px;
     }
     .grid-actions {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
     }
-    @media (max-width: 480px) {
-      .grid-actions { grid-template-columns: 1fr; }
-    }
-    .status-bar {
+    @media (max-width: 520px) { .grid-actions { grid-template-columns: 1fr; } }
+
+    .inline-form {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #090809;
-      border: 1px solid #27272a;
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-size: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .badge-open { background: rgba(22, 101, 52, 0.35); color: #86efac; border: 1px solid #22c55e; }
-    .badge-closed { background: rgba(153, 27, 27, 0.4); color: #fca5a5; border: 1px solid #ef4444; }
+    .inline-form input { flex: 1; min-width: 180px; }
+
     .alert {
       padding: 11px;
       border-radius: 8px;
@@ -124,7 +136,7 @@
       font-size: 13px;
       margin-bottom: 14px;
       display: none;
-      background: rgba(127, 29, 29, 0.3);
+      background: rgba(127, 29, 29, 0.35);
       border: 1px solid #dc2626;
       color: #fecaca;
     }
@@ -133,71 +145,116 @@
       border: 1px solid #27272a;
       border-radius: 10px;
       background: #080708;
+      margin-top: 10px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-      text-align: right;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
     th {
       background: #18090b;
       color: #f87171;
-      padding: 12px 10px;
+      padding: 11px 8px;
       border-bottom: 1px solid #450a0a;
-      font-weight: 700;
     }
-    td {
-      padding: 11px 10px;
-      border-bottom: 1px solid #18181b;
-      color: #e4e4e7;
-    }
-    tr:last-child td { border-bottom: none; }
+    td { padding: 10px 8px; border-bottom: 1px solid #18181b; color: #e4e4e7; }
     .empty-row { text-align: center; color: #71717a; padding: 24px; }
   </style>
 </head>
 <body>
 <div class="container">
   <h1>غرفة تحكم الحضور</h1>
-  <div class="subtitle">ADMIN SECURITY CONSOLE</div>
+  <div class="subtitle">CYBER ATTENDANCE COMMAND CENTER</div>
   <div class="divider"></div>
 
   <div id="alertBox" class="alert"></div>
 
   <!-- شاشة تسجيل الدخول -->
   <div id="loginView">
-    <input type="password" id="adminKeyInput" placeholder="أدخل رمز الأدمن السري">
+    <input type="password" id="adminKeyInput" placeholder="أدخل رمز الأدمن السري" style="text-align:center;">
     <button class="btn-full" id="loginBtn" onclick="loginAdmin()">دخول للنظام</button>
   </div>
 
   <!-- لوحة التحكم -->
   <div id="dashboardView" style="display:none;">
-    <div class="status-bar">
-      <div>عدد الحاضرين: <strong id="countVal" style="color:#ef4444; font-size:17px;">0</strong></div>
-      <div>حالة التسجيل: <span id="statusBadge" class="badge badge-open">مفتوح</span></div>
+    <div class="status-grid">
+      <div class="stat-card">
+        <div class="stat-label">عدد الحاضرين</div>
+        <div class="stat-val" id="countVal" style="color:#ef4444;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">حالة الجلسة</div>
+        <div class="stat-val"><span id="statusBadge" class="badge badge-open">مفتوح</span></div>
+        <div id="timerNote" style="font-size:11px; color:#fca5a5; margin-top:4px;"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">نطاق القاعة الحالي</div>
+        <div class="stat-val" id="locVal" style="font-size:13px;">100 متر</div>
+      </div>
     </div>
 
-    <div class="grid-actions">
-      <button class="btn-dark" onclick="loadDashboard()">↻ تحديث القائمة</button>
-      <button id="toggleBtn" onclick="runAdminAction('toggle_status')">إيقاف / تشغيل الحضور</button>
-      <button class="btn-dark" onclick="confirmAction('reset_locks', 'تصفير قفل الـ 24 ساعة لجميع الأجهزة؟')">⏱ تصفير قفل الـ 24 ساعة</button>
-      <button class="btn-danger" onclick="confirmAction('clear_sheet', 'هل أنت متأكد من مسح جميع الأسماء من السجل؟')">🗑 مسح قائمة الأسماء</button>
+    <!-- التحكم بالجلسة والوقت -->
+    <div class="section-box">
+      <div class="section-title">⚡ التحكم بالجلسة والوقت</div>
+      <div class="grid-actions">
+        <button id="toggleBtn" onclick="runAction({ action: 'toggle_status' })">⏸ إيقاف تسجيل الحضور</button>
+        <button class="btn-dark" onclick="runAction({ action: 'extend_time', minutes: 5 })">⏳ فتح وتمديد +5 دقائق</button>
+        <button class="btn-dark" onclick="window.open('index.html', '_blank')">📱 فتح شاشة الباركود</button>
+        <button class="btn-dark" onclick="loadDashboard()">↻ تحديث البيانات</button>
+      </div>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:45px;">#</th>
-            <th>اسم الطالب</th>
-            <th>الوقت</th>
-            <th>المسافة</th>
-          </tr>
-        </thead>
-        <tbody id="studentsBody">
-          <tr><td colspan="4" class="empty-row">جاري تحميل البيانات...</td></tr>
-        </tbody>
-      </table>
+    <!-- إعدادات موقع القاعة -->
+    <div class="section-box">
+      <div class="section-title">📍 إعدادات موقع القاعة (Geofencing)</div>
+      <div class="grid-actions" style="margin-bottom:8px;">
+        <button onclick="setCurrentLocation()">🎯 اعتماد موقعي الحالي كقاعة</button>
+        <button class="btn-dark" onclick="runAction({ action: 'update_location', resetDefault: 'true' })">🏛 استعادة الموقع الافتراضي</button>
+      </div>
+      <div class="inline-form">
+        <select id="radiusSelect">
+          <option value="50">نصف القطر: 50 متر (قاعة صغيرة)</option>
+          <option value="100" selected>نصف القطر: 100 متر (الافتراضي)</option>
+          <option value="150">نصف القطر: 150 متر (مدرج كبير)</option>
+          <option value="250">نصف القطر: 250 متر (مجمع/ساحة)</option>
+        </select>
+        <button class="btn-dark" onclick="updateRadius()">حفظ النطاق</button>
+      </div>
+    </div>
+
+    <!-- إدارة الأقفال والأرشفة -->
+    <div class="section-box">
+      <div class="section-title">🛡 الأقفال والأرشفة</div>
+      <div class="grid-actions">
+        <button class="btn-dark" onclick="confirmAction({ action: 'reset_locks' }, 'تصفير قفل الـ 24 ساعة لجميع الأجهزة؟')">⏱ تصفير قفل 24 ساعة للكل</button>
+        <button class="btn-dark" onclick="exportCSV()">📥 تحميل القائمة (CSV)</button>
+        <button class="btn-dark" onclick="confirmAction({ action: 'archive_sheet' }, 'أرشفة القائمة في ورقة جديدة بتاريخ اليوم وتفريغ السجل؟')">🗂 أرشفة وتفريغ المحاضرة</button>
+        <button class="btn-danger" onclick="confirmAction({ action: 'clear_sheet' }, 'مسح جميع الأسماء نهائياً بدون أرشفة؟')">🗑 مسح القائمة نهائياً</button>
+      </div>
+    </div>
+
+    <!-- إضافة يدوية وبحث -->
+    <div class="section-box">
+      <div class="section-title">👤 قائمة الطلاب وإضافة الطوارئ</div>
+      <div class="inline-form" style="margin-bottom:10px;">
+        <input type="text" id="manualNameInput" placeholder="إضافة طالب يدوياً (الاسم الثلاثي)">
+        <button onclick="addManualStudent()">+ إضافة يدوية</button>
+      </div>
+      <input type="text" id="searchInput" placeholder="🔍 ابحث عن اسم طالب..." oninput="filterTable()">
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:35px;">#</th>
+              <th>الاسم الثلاثي</th>
+              <th>الوقت</th>
+              <th>المسافة</th>
+              <th>تحكم</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody">
+            <tr><td colspan="5" class="empty-row">جاري التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -205,15 +262,17 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxY-BRCc8jfCssG5omz6okXXQSAm64rlq3Qwk71bTHh_p4HeUB_v1Khyzn-BTv22a51/exec";
   let savedAdminKey = "";
+  let currentStudents = [];
+  let currentRadius = 100;
 
   function showAlert(msg) {
     const box = document.getElementById("alertBox");
     box.textContent = msg;
     box.style.display = "block";
-    setTimeout(() => { box.style.display = "none"; }, 4000);
+    setTimeout(() => { box.style.display = "none"; }, 4500);
   }
 
-    async function apiCall(payload) {
+  async function apiCall(payload) {
     const params = new URLSearchParams(payload);
     const res = await fetch(`${SCRIPT_URL}?${params.toString()}`);
     return await res.json();
@@ -250,56 +309,127 @@
       const data = await apiCall({ action: "get_dashboard", adminKey: savedAdminKey });
       if (data.status === "success") renderDashboard(data);
     } catch (e) {
-      showAlert("تعذر تحديث القائمة.");
+      showAlert("تعذر تحديث البيانات.");
     }
   }
 
   function renderDashboard(data) {
-    const students = data.students || [];
-    document.getElementById("countVal").textContent = students.length;
+    currentStudents = data.students || [];
+    const cfg = data.config || {};
+    currentRadius = cfg.radius || 100;
+
+    document.getElementById("countVal").textContent = currentStudents.length;
+    document.getElementById("locVal").textContent = `${Number(cfg.lat).toFixed(4)}, ${Number(cfg.lon).toFixed(4)} (${currentRadius}م)`;
+    document.getElementById("radiusSelect").value = String(currentRadius);
 
     const badge = document.getElementById("statusBadge");
     const toggleBtn = document.getElementById("toggleBtn");
-    if (data.isClosed) {
+    const timerNote = document.getElementById("timerNote");
+
+    if (cfg.isClosed) {
       badge.textContent = "مغلق";
       badge.className = "badge badge-closed";
       toggleBtn.textContent = "▶ فتح تسجيل الحضور";
+      timerNote.textContent = "";
     } else {
       badge.textContent = "مفتوح";
       badge.className = "badge badge-open";
       toggleBtn.textContent = "⏸ إيقاف تسجيل الحضور";
+      timerNote.textContent = data.remainingMins > 0 ? `يُغلق تلقائياً خلال ${data.remainingMins} د` : "";
     }
 
+    filterTable();
+  }
+
+  function filterTable() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filtered = q ? currentStudents.filter(s => s.name.toLowerCase().includes(q)) : currentStudents;
     const tbody = document.getElementById("studentsBody");
-    if (students.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-row">لا يوجد طلاب مسجلون حالياً</td></tr>';
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-row">لا توجد سجلات مطابقة</td></tr>';
       return;
     }
 
-    tbody.innerHTML = students.map(s => `
-      <tr>
-        <td style="color:#ef4444; font-weight:bold;">${s.index}</td>
-        <td>${s.name}</td>
-        <td style="color:#a1a1aa; font-size:13px;">${s.time}</td>
-        <td style="color:#fca5a5;">${s.distance} م</td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = filtered.map(s => {
+      const isBorderline = typeof s.distance === "number" && s.distance > (currentRadius * 0.85);
+      const distBadge = s.distance === "يدوي"
+        ? '<span style="color:#93c5fd;">يدوي</span>'
+        : `${s.distance} م ${isBorderline ? '<span class="badge-warn">حدّي</span>' : ''}`;
+
+      const unlockBtn = s.deviceId && s.deviceId !== "ADMIN_MANUAL"
+        ? `<button class="btn-dark btn-mini" title="فك قفل 24 ساعة لهذا الجهاز" onclick="confirmAction({ action: 'unlock_device', deviceId: '${s.deviceId}' }, 'فك قفل الـ 24 ساعة عن جهاز الطالب (${s.name})؟')">🔓 فك قفل</button>`
+        : "";
+
+      return `
+        <tr>
+          <td style="color:#ef4444; font-weight:bold;">${s.index}</td>
+          <td>${s.name}</td>
+          <td style="color:#a1a1aa; font-size:12px;">${s.time}</td>
+          <td>${distBadge}</td>
+          <td>
+            ${unlockBtn}
+            <button class="btn-danger btn-mini" onclick="confirmAction({ action: 'delete_row', rowNumber: ${s.rowNumber} }, 'حذف الطالب (${s.name}) من السجل؟')">حذف</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
-  async function runAdminAction(actionName) {
+  async function runAction(payload) {
     try {
-      const res = await apiCall({ action: actionName, adminKey: savedAdminKey });
+      const res = await apiCall({ ...payload, adminKey: savedAdminKey });
       showAlert(res.message);
       await loadDashboard();
     } catch (e) {
-      showAlert("حدث خطأ أثناء تنفيذ الأمر.");
+      showAlert("حدث خطأ أثناء تنفيذ العملية.");
     }
   }
 
-  function confirmAction(actionName, question) {
-    if (confirm(question)) {
-      runAdminAction(actionName);
-    }
+  function confirmAction(payload, msg) {
+    if (confirm(msg)) runAction(payload);
+  }
+
+  function setCurrentLocation() {
+    if (!("geolocation" in navigator)) return showAlert("المتصفح لا يدعم GPS.");
+    showAlert("جاري التقاط إحداثيات موقعك الحالي...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        runAction({
+          action: "update_location",
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude
+        });
+      },
+      () => showAlert("تعذر تحديد موقعك، تأكد من تفعيل صلاحية GPS."),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function updateRadius() {
+    const r = document.getElementById("radiusSelect").value;
+    runAction({ action: "update_location", radius: r });
+  }
+
+  async function addManualStudent() {
+    const inp = document.getElementById("manualNameInput");
+    const name = inp.value.trim();
+    if (name.split(/\s+/).length < 3) return showAlert("اكتب الاسم الثلاثي بالكامل.");
+    await runAction({ action: "add_manual", fullName: name });
+    inp.value = "";
+  }
+
+  function exportCSV() {
+    if (currentStudents.length === 0) return showAlert("القائمة فارغة.");
+    let csv = "\uFEFFالتسلسل,الاسم الثلاثي,الوقت,المسافة\n";
+    currentStudents.forEach(s => {
+      csv += `${s.index},"${s.name}","${s.time}","${s.distance}"\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `attendance_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
   }
 </script>
 </body>
